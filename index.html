@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GitHub Folder Image Viewer</title>
+  <title>Image Gallery</title>
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -50,8 +50,8 @@
 
   <h2>Image Gallery</h2>
   
-  <select id="imageSelect" disabled>
-    <option value="">Loading images...</option>
+  <select id="imageSelect">
+    <option value="">-- Choose an image --</option>
   </select>
 
   <div class="viewer">
@@ -60,62 +60,34 @@
   </div>
 
   <script>
-    // 1. UPDATE THESE THREE SETTINGS
-    const USERNAME = 'aleising';
-    const REPO = 'aleising.github.io';
-    const FOLDER = 'images'; // Folder path in your repo (use '' for root)
+    // 1. UPDATE YOUR FOLDER NAME (leave empty '' if images are in the same folder as index.html)
+    const FOLDER = 'images'; 
+
+    // 2. LIST YOUR EXACT IMAGE FILENAMES HERE (case-sensitive!)
+    const IMAGE_FILES = [
+      'photo1.jpg',
+      'diagram.png',
+      'screenshot.webp'
+    ];
 
     const select = document.getElementById('imageSelect');
     const preview = document.getElementById('preview');
     const status = document.getElementById('status');
 
-    // Allowed image extensions
-    const imageExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.svg'];
-
-    async function loadImagesFromGitHub() {
-      const apiUrl = `https://github.com{USERNAME}/${REPO}/contents/${FOLDER}`;
-
-      try {
-        const response = await fetch(apiUrl);
-        if (!response.ok) throw new Error('Could not fetch folder contents.');
-        
-        const files = await response.json();
-
-        // Filter only image files
-        const images = files.filter(file => 
-          file.type === 'file' && 
-          imageExtensions.some(ext => file.name.toLowerCase().endsWith(ext))
-        );
-
-        select.innerHTML = '<option value="">-- Choose an image --</option>';
-
-        if (images.length === 0) {
-          select.innerHTML = '<option value="">No images found in folder</option>';
-          return;
-        }
-
-        // Populate dropdown
-        images.forEach(img => {
-          const option = document.createElement('option');
-          // Use download_url for direct raw image access
-          option.value = img.download_url; 
-          option.textContent = img.name;
-          select.appendChild(option);
-        });
-
-        select.disabled = false;
-      } catch (error) {
-        select.innerHTML = '<option value="">Error loading folder</option>';
-        status.textContent = error.message + ' (Make sure the repo is public and names match)';
-      }
-    }
+    // Populate dropdown from the array
+    IMAGE_FILES.forEach(filename => {
+      const option = document.createElement('option');
+      option.value = FOLDER ? `${FOLDER}/${filename}` : filename;
+      option.textContent = filename;
+      select.appendChild(option);
+    });
 
     // Update image when dropdown changes
     select.addEventListener('change', (e) => {
-      const url = e.target.value;
-      if (url) {
+      const filePath = e.target.value;
+      if (filePath) {
         status.style.display = 'none';
-        preview.src = url;
+        preview.src = filePath;
         preview.style.display = 'block';
       } else {
         preview.style.display = 'none';
@@ -123,7 +95,12 @@
       }
     });
 
-    loadImagesFromGitHub();
+    // Show error message if a filename is misspelled or missing
+    preview.addEventListener('error', () => {
+      preview.style.display = 'none';
+      status.textContent = 'Image not found. Check that the filename and extension match exactly.';
+      status.style.display = 'block';
+    });
   </script>
 
 </body>
