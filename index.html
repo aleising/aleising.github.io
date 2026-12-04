@@ -1,128 +1,136 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Leising - Shadowgraph</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Repository Image Viewer</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-hover: #0284c7;
+      --bg-color: #f6f8fa;
+      --card-bg: #ffffff;
+      --text-main: #1f2328;
+      --text-muted: #656d76;
+      --border-color: #d0d7de;
+      --accent-color: #0969da;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-    }
-    .container { max-width: 960px; margin: 0 auto; padding: 0 20px; }
-    
-    /* Navigation */
-    header {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      margin: 0;
+      padding: 2rem 1rem;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 24px 0;
+      justify-content: center;
     }
-    .logo { font-weight: 700; font-size: 1.25rem; color: var(--text); text-decoration: none; }
-    nav a { color: var(--muted); text-decoration: none; margin-left: 24px; font-size: 0.95rem; }
-    nav a:hover { color: var(--text); }
 
-    /* Hero Section */
-    .hero {
+    .container {
+      max-width: 850px;
+      width: 100%;
+      background: var(--card-bg);
+      padding: 2rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 3px 12px rgba(140, 149, 159, 0.15);
       text-align: center;
-      padding: 80px 0 60px;
     }
-    .hero h1 {
-      font-size: 2.75rem;
-      line-height: 1.2;
-      margin-bottom: 16px;
+
+    h1 {
+      margin-top: 0;
+      font-size: 1.75rem;
     }
-    .hero p {
-      color: var(--muted);
-      font-size: 1.15rem;
-      max-width: 600px;
-      margin: 0 auto 32px;
+
+    p {
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
     }
-    .btn {
-      display: inline-block;
-      background: var(--accent);
-      color: #0f172a;
-      font-weight: 600;
-      padding: 12px 28px;
+
+    .controls {
+      margin-bottom: 1.5rem;
+    }
+
+    select {
+      padding: 0.6rem 1rem;
+      font-size: 1rem;
       border-radius: 6px;
-      text-decoration: none;
-      transition: background 0.2s;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      cursor: pointer;
+      min-width: 240px;
     }
-    .btn:hover { background: var(--accent-hover); color: #fff; }
 
-    /* Features Grid */
-    .features {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 24px;
-      padding: 40px 0 80px;
+    select:focus {
+      outline: 2px solid var(--accent-color);
+      border-color: transparent;
     }
-    .card {
-      background: var(--surface);
-      padding: 24px;
+
+    .viewer {
+      border: 1px solid var(--border-color);
       border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 1rem;
+      background-color: #fafbfc;
+      min-height: 300px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
     }
-    .card h3 { margin-bottom: 8px; font-size: 1.15rem; }
-    .card p { color: var(--muted); font-size: 0.95rem; }
 
-    /* Footer */
-    footer {
-      text-align: center;
-      padding: 32px 0;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      color: var(--muted);
-      font-size: 0.9rem;
+    img {
+      max-width: 100%;
+      max-height: 550px;
+      height: auto;
+      border-radius: 4px;
+    }
+
+    .error-msg {
+      color: #cf222e;
+      font-weight: 500;
+      display: none;
     }
   </style>
 </head>
 <body>
+
   <div class="container">
-    <header>
-      <a href="#" class="logo">ProjectName</a>
-      <nav>
-        <a href="#features">Features</a>
-        <a href="https://github.com" target="_blank">GitHub</a>
-      </nav>
-    </header>
+    <h1>Project Image Gallery</h1>
+    <p>Select a PNG file from the repository below to preview it.</p>
 
-    <main>
-      <section class="hero">
-        <h1>Build and ship faster with ProjectName</h1>
-        <p>A lightweight, open-source solution designed to streamline your workflow without heavy dependencies.</p>
-        <a href="https://github.com" class="btn">View on GitHub</a>
-      </section>
+    <div class="controls">
+      <label for="image-select" hidden>Choose an image:</label>
+      <!-- UPDATE THE 'value' ATTRIBUTES BELOW TO MATCH YOUR REPO'S PNG PATHS -->
+      <select id="image-select">
+        <option value="images/chart1.png">Chart 1 (chart1.png)</option>
+        <option value="images/diagram.png">System Diagram (diagram.png)</option>
+        <option value="logo.png">Project Logo (logo.png)</option>
+      </select>
+    </div>
 
-      <section id="features" class="features">
-        <div class="card">
-          <h3>Zero Dependencies</h3>
-          <p>Built with pure semantic HTML and modern CSS so your page loads instantaneously anywhere.</p>
-        </div>
-        <div class="card">
-          <h3>Mobile Responsive</h3>
-          <p>Fluid CSS Grid layouts automatically adapt to phones, tablets, and desktop screens.</p>
-        </div>
-        <div class="card">
-          <h3>GitHub Pages Ready</h3>
-          <p>Drop this single file into your repository and enable Pages in your repository settings.</p>
-        </div>
-      </section>
-    </main>
-
-    <footer>
-      <p>&copy; 2026 ProjectName. Open source under the MIT License.</p>
-    </footer>
+    <div class="viewer">
+      <img id="display-image" src="images/chart1.png" alt="Selected repository PNG">
+      <p id="error-text" class="error-msg">Image not found. Check the file path in your repository.</p>
+    </div>
   </div>
+
+  <script>
+    const selector = document.getElementById('image-select');
+    const displayImage = document.getElementById('display-image');
+    const errorText = document.getElementById('error-text');
+
+    // Update image when dropdown changes
+    selector.addEventListener('change', (event) => {
+      errorText.style.display = 'none';
+      displayImage.style.display = 'block';
+      displayImage.src = event.target.value;
+    });
+
+    // Show a helpful message if a file path doesn't exist
+    displayImage.addEventListener('error', () => {
+      displayImage.style.display = 'none';
+      errorText.style.display = 'block';
+    });
+  </script>
+
 </body>
 </html>
